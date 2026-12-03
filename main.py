@@ -1,13 +1,21 @@
 import pygame
 pygame.init()
 clock = pygame.time.Clock()
-screen = pygame.display.set_mode((800, 600))
+WINDOW_WIDTH=800
+WINDOW_HEIGHT=600
+screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 
 ##PLAYER SET UP##
-Player = pygame.image.load("test.png")
-speed = 5
 x = 400
-y = 500
+player_surface = pygame.image.load("assets/ship.png").convert_alpha()
+player_rectangle = player_surface.get_frect(center = (x,500))
+speed = 5
+score = 0
+shots_fired = 0
+
+###enemy setup
+enemy_surface = pygame.image.load("assets/enemy_small.png").convert_alpha()
+enemy_rectangle = enemy_surface.get_frect(center = (WINDOW_WIDTH/2,WINDOW_HEIGHT/2))
 
 ###laser setup 
 laser_surf = pygame.Surface((10, 20))
@@ -16,12 +24,17 @@ laser_speed = 400
 
 ###this bit basically starts up the game
 running = True 
-while running: 
+while running:
+    ## frame rate
+    clock.tick(60)
     ###set up the screen
     screen.fill((0,0,0))
 
     #display player
-    screen.blit(Player, (x, y))
+    screen.blit(player_surface, (player_rectangle))
+
+    #display enemey
+    screen.blit(enemy_surface, (enemy_rectangle))
     pygame.display.flip()
 
     ###tracks events 
@@ -36,19 +49,19 @@ while running:
     ##checks if a key was just pressed, since the other one checks for continuous key pressing
     recent_keys = pygame.key.get_just_pressed()
     ##Player Movement/Shooting 
-
-    if keys[pygame.K_LEFT]:
-        x -= speed
-    if keys[pygame.K_RIGHT]:
-        x += speed
+    if keys[pygame.K_LEFT] and player_rectangle.left > 0:
+        player_rectangle.left -= 5
+    if keys[pygame.K_RIGHT] and player_rectangle.right < WINDOW_WIDTH:
+        player_rectangle.left += 5
     if recent_keys[pygame.K_SPACE]:
-        print ('shots fired')
+        shots_fired = shots_fired + 1
+        print(shots_fired)
 
 
 
     ###Enemy logic 
 
-    ##High score 
-
-    ## frame rate
-    clock.tick(60)
+    ##Score
+    if recent_keys[pygame.K_SPACE]:
+        score = score - 1
+        print("score =", score)
