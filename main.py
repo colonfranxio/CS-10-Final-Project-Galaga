@@ -7,6 +7,7 @@ screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
 
 ##PLAYER SET UP##
 x = 400
+y = 500
 player_surface = pygame.image.load("assets/ship.png").convert_alpha()
 player_rectangle = player_surface.get_frect(center = (x,500))
 speed = 5
@@ -17,10 +18,22 @@ shots_fired = 0
 enemy_surface = pygame.image.load("assets/enemy_small.png").convert_alpha()
 enemy_rectangle = enemy_surface.get_frect(center = (WINDOW_WIDTH/2,WINDOW_HEIGHT/2))
 
-###laser setup 
-laser_surf = pygame.Surface((10, 20))
-laser_surf.fill('red')
-laser_speed = 400
+##LASER SET UP##
+class Laser(pygame.sprite.Sprite):
+    def __init__(self, position, speed):
+        super().__init__()
+        self.image = pygame.Surface((5,15))
+        self.image.fill('red')
+        self.rect = self.image.get_rect(center = position)
+        self.speed = speed
+
+    def update(self):
+        self.rect.y -= self.speed
+
+
+##laser1 = Laser((x, y), 4)
+lasers_group = pygame.sprite.Group()
+##lasers_group.add(laser1)
 
 ###this bit basically starts up the game
 running = True 
@@ -35,7 +48,6 @@ while running:
 
     #display enemey
     screen.blit(enemy_surface, (enemy_rectangle))
-    pygame.display.flip()
 
     ###tracks events 
     for event in pygame.event.get():
@@ -54,8 +66,12 @@ while running:
     if keys[pygame.K_RIGHT] and player_rectangle.right < WINDOW_WIDTH:
         player_rectangle.left += 5
     if recent_keys[pygame.K_SPACE]:
-        shots_fired = shots_fired + 1
-        print(shots_fired)
+        laser = Laser(player_rectangle.midtop, 4)
+        lasers_group = pygame.sprite.Group()
+        lasers_group.add(laser)
+        lasers_group.draw(screen)
+        lasers_group.update()
+        print ('shots fired')
 
 
 
@@ -65,3 +81,5 @@ while running:
     if recent_keys[pygame.K_SPACE]:
         score = score - 1
         print("score =", score)
+
+    pygame.display.flip()
