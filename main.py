@@ -1,20 +1,23 @@
 import pygame
-
-#initial set up
 pygame.init()
 clock = pygame.time.Clock()
 screen = pygame.display.set_mode((800, 600))
 
-#PLAYER SET UP
-Player = pygame.image.load("ship.png")
+##PLAYER SET UP##
+Player = pygame.image.load("test.png")
 speed = 5
 x = 400
 y = 500
 
-#this bit basically starts up the game
+###laser setup 
+laser_surf = pygame.Surface((10, 20))
+laser_surf.fill('red')
+laser_speed = 400
+
+###this bit basically starts up the game
 running = True 
 while running: 
-    #set up the screen
+    ###set up the screen
     screen.fill((0,0,0))
 
     #display player
@@ -27,17 +30,21 @@ while running:
         if event.type == pygame.QUIT:
             running = False
 
-    #updates game state by grabbing the recently pressed keys##
-    keys = pygame.key.get_pressed()
 
+    ##updates game state by grabbing the recently pressed keys##
+    keys = pygame.key.get_pressed()
+    ##checks if a key was just pressed, since the other one checks for continuous key pressing
+    recent_keys = pygame.key.get_just_pressed()
     ##Player Movement/Shooting 
 
     if keys[pygame.K_LEFT]:
-         x -= speed
+        x -= speed
     if keys[pygame.K_RIGHT]:
         x += speed
+    if recent_keys[pygame.K_SPACE]:
+        print ('shots fired')
 
-    ##Game Over 
+
 
     ###Enemy logic 
 
