@@ -24,7 +24,7 @@ class Enemy(pygame.sprite.Sprite):
         self.rect = self.image.get_rect(topleft = (position,0))
         self.speed = speed
     def update(self):
-        self.rect.x += self.speed
+        self.rect.y += self.speed
 enemy_group = pygame.sprite.Group()
 
 ##LASER SET UP##
@@ -39,6 +39,15 @@ class Laser(pygame.sprite.Sprite):
     def update(self):
         self.rect.y -= self.speed
 lasers_group = pygame.sprite.Group()
+
+#play music
+pygame.mixer_music.load("sounds/music.mp3")
+pygame.mixer_music.set_volume(0.2)
+pygame.mixer_music.play(loops=-1)
+
+#set up sound fx
+laser_sfx = pygame.mixer.Sound("sounds/laser.mp3")
+laser_sfx.set_volume(0.2)
 
 ##checks for collisions
 ##enemy_hit = pygame.sprite.spritecollideany(en, lasers_group)
@@ -58,7 +67,6 @@ while running:
     enemy_spawn = random.randrange(0,60)
     if enemy_spawn >= 54:
         enemy = Enemy()
-        enemy_group = pygame.sprite.Group()
         enemy_group.add(enemy)
 
     #quitting 
@@ -81,13 +89,13 @@ while running:
         laser = Laser(player_rectangle.midtop, 10)
         lasers_group.add(laser)
         shots_fired = shots_fired + 1
+        laser_sfx.play()
         print (shots_fired)
 
     #checks for collisons 
     enemy_hit = pygame.sprite.groupcollide(enemy_group, lasers_group, True, True)
     for hit in enemy_hit:
         score = score + 5
-        enemy.kill()
 
     ##Score
     if recent_keys[pygame.K_SPACE]:
