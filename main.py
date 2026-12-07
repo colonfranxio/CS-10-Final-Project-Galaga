@@ -1,4 +1,5 @@
 import pygame
+import random
 pygame.init()
 clock = pygame.time.Clock()
 WINDOW_WIDTH=800
@@ -15,8 +16,16 @@ score = 0
 shots_fired = 0
 
 ###enemy setup
-enemy_surface = pygame.image.load("assets/enemy_small.png").convert_alpha()
-enemy_rectangle = enemy_surface.get_frect(center = (WINDOW_WIDTH/2,WINDOW_HEIGHT/2))
+class Enemy(pygame.sprite.Sprite):
+    def __init__(self):
+        super().__init__()
+        position = random.randrange(5,WINDOW_WIDTH-5)
+        self.image = pygame.image.load("assets/enemy_small.png").convert_alpha()
+        self.rect = self.image.get_rect(topleft = (position,0))
+        self.speed = speed
+    def update(self):
+        self.rect.x += self.speed
+enemy_group = pygame.sprite.Group()
 
 ##LASER SET UP##
 class Laser(pygame.sprite.Sprite):
@@ -29,11 +38,10 @@ class Laser(pygame.sprite.Sprite):
 
     def update(self):
         self.rect.y -= self.speed
-
-
-##laser1 = Laser((x, y), 4)
 lasers_group = pygame.sprite.Group()
-##lasers_group.add(laser1)
+
+##checks for collisions
+##enemy_hit = pygame.sprite.spritecollideany(en, lasers_group)
 
 ###this bit basically starts up the game
 running = True 
@@ -46,40 +54,48 @@ while running:
     #display player
     screen.blit(player_surface, (player_rectangle))
 
-    #display enemey
-    screen.blit(enemy_surface, (enemy_rectangle))
+    #display enemy
+    enemy_spawn = random.randrange(0,60)
+    if enemy_spawn >= 54:
+        enemy = Enemy()
+        enemy_group = pygame.sprite.Group()
+        enemy_group.add(enemy)
 
-    ###tracks events 
+    #quitting 
     for event in pygame.event.get():
-    ##makes it easier to quit lol
         if event.type == pygame.QUIT:
             running = False
 
-
-    ##updates game state by grabbing the recently pressed keys##
+    ##updates game state by grabbing the recently pressed keys
     keys = pygame.key.get_pressed()
+
     ##checks if a key was just pressed, since the other one checks for continuous key pressing
     recent_keys = pygame.key.get_just_pressed()
+
     ##Player Movement/Shooting 
     if keys[pygame.K_LEFT] and player_rectangle.left > 0:
         player_rectangle.left -= 5
     if keys[pygame.K_RIGHT] and player_rectangle.right < WINDOW_WIDTH:
         player_rectangle.left += 5
     if recent_keys[pygame.K_SPACE]:
-        laser = Laser(player_rectangle.midtop, 4)
-        lasers_group = pygame.sprite.Group()
+        laser = Laser(player_rectangle.midtop, 10)
         lasers_group.add(laser)
-        lasers_group.draw(screen)
-        lasers_group.update()
-        print ('shots fired')
+        shots_fired = shots_fired + 1
+        print (shots_fired)
 
-
-
-    ###Enemy logic 
+    #checks for collisons 
+    enemy_hit = pygame.sprite.groupcollide(enemy_group, lasers_group, True, True)
+    for hit in enemy_hit:
+        score = score + 5
+        enemy.kill()
 
     ##Score
     if recent_keys[pygame.K_SPACE]:
         score = score - 1
         print("score =", score)
 
+    lasers_group.draw(screen)
+    lasers_group.update()
+    enemy_group.draw(screen)
+    enemy_group.update()
     pygame.display.flip()
