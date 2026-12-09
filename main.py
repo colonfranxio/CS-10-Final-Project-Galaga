@@ -1,7 +1,9 @@
+#YOYOYO WASSUP WELCOME TO OUR GAME, THE CODE MAY NOT BE PRETTY BUT ITS HOME
 
-##SETTING UP PYGAME
+#SETTING UP PYGAME & DISPLAY WINDOW
 import pygame
 import random
+import sys
 pygame.init()
 clock = pygame.time.Clock()
 WINDOW_WIDTH=800
@@ -14,9 +16,12 @@ y = 500
 player_surface = pygame.image.load("assets/ship.png").convert_alpha()
 player_rectangle = player_surface.get_frect(center = (x,500))
 speed = 5
-high_scores = ["test1", "test2"]
 
-###enemy setup
+#SCORE SETUP
+high_scores = []
+Score = []
+
+#enemy setup
 class Enemy(pygame.sprite.Sprite):
     def __init__(self):
         super().__init__()
@@ -30,7 +35,7 @@ class Enemy(pygame.sprite.Sprite):
             self.kill()
 enemy_group = pygame.sprite.Group()
 
-##LASER SET UP##
+#LASER SET UP
 class Laser(pygame.sprite.Sprite):
     def __init__(self, position, speed):
         super().__init__()
@@ -44,51 +49,55 @@ class Laser(pygame.sprite.Sprite):
                 self.kill()
 lasers_group = pygame.sprite.Group()
 
-##MUSIC SET UP
+#MUSIC SET UP
 pygame.mixer_music.load("sounds/music.mp3")
 pygame.mixer_music.set_volume(0.2)
 pygame.mixer_music.play(loops=-1)
 
-##SOUND EFFECTS SET UP
+#SOUND EFFECTS SET UP
 laser_sfx = pygame.mixer.Sound("sounds/laser.mp3")
 laser_sfx.set_volume(0.2)
 crash_sfx = pygame.mixer.Sound("sounds/crash.mp3")
 crash_sfx.set_volume(0.7)
 
-##TEXT SET UP
+#TEXT SET UP
 font = pygame.font.Font(None, 24)
 def draw_text(text, font, color, x, y):
     img = font.render(text, True, color)
     screen.blit(img, (x,y))
 
-def game_over():  
+#SETTING UP GAME OVER
+def game_over():
     running = True 
     while running:
-        ## frame rate
+        #frame rate
         clock.tick(60)
-        ###set up the screen
+        #set up the screen
         screen.fill((0,0,0))
 
-        draw_text("GOOD GAME SON", font, ('white'), 250, 300)
-        draw_text("press enter to restart", font, ('white'), 250, 350)
-
+        draw_text("GOOD GAME SON!!!", font, ('white'), 250, 200)
+        draw_text("press enter to go back to start", font, ('white'), 250, 250)
+        draw_text("score:", font, ('white'), 250, 300)
+        draw_text(str(Score), font, ('white'), 310, 300)
+        draw_text(str(high_scores), font, ('white'), 350, 350)
+        draw_text("high scores:", font, ('white'), 250, 350)
     
-        ##updates game state by grabbing the recently pressed keys
+        #updates game state by grabbing the recently pressed keys
         keys = pygame.key.get_pressed()
-        ##checks if a key was just pressed, since the other one checks for continuous key pressing
+        #checks if a key was just pressed, since the other one checks for continuous key pressing
         recent_keys = pygame.key.get_just_pressed()
 
         #quitting/event tracker 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit()
+                sys.exit() 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RETURN:
                     return
         pygame.display.flip()
 
 
-##multiple screens/game states are defined here 
+#multiple screens/game states are defined here 
 game_tutorial = True
 def game_loop():
     enemy_group.empty()
@@ -98,23 +107,23 @@ def game_loop():
     score = 0
     shots_fired = 0 
     while running:
-        ## frame rate
+        #frame rate
         clock.tick(60)
-        ###set up the screen
+        #set up the screen
         screen.fill((0,0,0))
 
         draw_text("score", font, ('white'), 50, 560)
         draw_text(str(score), font, ('white'), 100, 560)
         
-        ##updates game state by grabbing the recently pressed keys
+        #updates game state by grabbing the recently pressed keys
         keys = pygame.key.get_pressed()
-        ##checks if a key was just pressed, since the other one checks for continuous key pressing
+        #checks if a key was just pressed, since the other one checks for continuous key pressing
         recent_keys = pygame.key.get_just_pressed()
 
         #quitting/event tracker 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
-                pygame.quit() 
+                sys.exit() 
 
         #display player
         screen.blit(player_surface, (player_rectangle))
@@ -125,7 +134,7 @@ def game_loop():
             enemy = Enemy()
             enemy_group.add(enemy)
 
-        ##Player Movement/Shooting 
+        #player movement/shooting 
         if keys[pygame.K_LEFT] and player_rectangle.left > 0:
             player_rectangle.left -= 5
         if keys[pygame.K_RIGHT] and player_rectangle.right < WINDOW_WIDTH:
@@ -143,6 +152,19 @@ def game_loop():
         for enemy in enemy_group:
             if player_rectangle.colliderect(enemy.rect):
                 crash_sfx.play()
+                del Score [0:]
+                Score.append(score)
+                if not high_scores:
+                    high_scores.append(score)
+                else:
+                    for i in range(0, len(high_scores)):
+                        if score >= high_scores[i]:
+                            high_scores.insert(i, score)
+                            break
+                        else:
+                            high_scores.append(score)
+                    del high_scores[3:]
+                print(high_scores)
                 game_over()
                 return
 
@@ -176,7 +198,7 @@ while running:
 
     ##displays the game tutorial 
     if game_tutorial == True:
-        draw_text("HELLO, WELCOME TO WALMART GALAGA!!!", font, ('white'), 300, 200)
+        draw_text("HELLO, WELCOME TO GALAGA!!!", font, ('white'), 300, 200)
         draw_text("use the arrow keys to move", font, ('white'), 300, 250)
         draw_text("press space to shoot ", font, ('white'), 300, 300)
         draw_text("press enter to begin!", font, ('white'), 300, 350)
