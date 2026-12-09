@@ -70,6 +70,8 @@ def game_over():
         screen.fill((0,0,0))
 
         draw_text("GOOD GAME SON", font, ('white'), 250, 300)
+        draw_text("press enter to restart", font, ('white'), 250, 350)
+
     
         ##updates game state by grabbing the recently pressed keys
         keys = pygame.key.get_pressed()
@@ -174,7 +176,7 @@ while running:
 
     ##displays the game tutorial 
     if game_tutorial == True:
-        draw_text("HELLO WELCOME TO GALAGA!!!", font, ('white'), 300, 200)
+        draw_text("HELLO, WELCOME TO WALMART GALAGA!!!", font, ('white'), 300, 200)
         draw_text("use the arrow keys to move", font, ('white'), 300, 250)
         draw_text("press space to shoot ", font, ('white'), 300, 300)
         draw_text("press enter to begin!", font, ('white'), 300, 350)
